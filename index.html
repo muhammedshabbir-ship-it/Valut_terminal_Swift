@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B1120" />
+  <title>Vault Terminal · SWIFT gpi &amp; Reserve Ceiling (APK 2)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+    :root {
+      color-scheme: dark;
+    }
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #0B1120;
+      color: #F1F5F9;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0F172A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0.04) 100%);
+      color: #38BDF8;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .mobile-nav-btn.active {
+      color: #38BDF8;
+      border-top-color: #38BDF8;
+    }
+    .glass-card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid #1E293B;
+    }
+    .pulse-dot {
+      animation: pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0B1120] text-slate-100">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#0B1120]/95 backdrop-blur-md">
+    <div class="px-4 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/20">
+          <i data-lucide="shield-check" class="w-4 h-4 text-slate-950"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-sm sm:text-base tracking-tight truncate">Vault Terminal</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">APK 2</span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate hidden sm:block">United Union E Fund · Pty Ltd — Personal Vault Agent Platform</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-[11px] text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+          <span id="header-adapter-label">Simulation Adapter</span>
+        </div>
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-[11px] text-emerald-300 font-mono-code">
+          <span>AUD</span>
+          <span id="header-headroom">$0</span>
+        </div>
+        <button id="btn-export-snapshot" title="Export Vault State JSON" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex flex-1 min-h-0">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex w-60 flex-col border-r border-slate-800/90 bg-[#0D1424] shrink-0">
+      <nav class="p-3 flex flex-col gap-1 flex-1" id="desktop-nav">
+        <button data-tab="overview" class="nav-btn active flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition text-left">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>Command Center</span>
+        </button>
+        <button data-tab="swift" class="nav-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition text-left">
+          <span class="flex items-center gap-2.5"><i data-lucide="globe" class="w-4 h-4 shrink-0"></i><span>SWIFT gpi Tracker</span></span>
+          <span class="px-1.5 py-0.5 text-[10px] rounded bg-sky-500/20 text-sky-300 font-semibold">P1</span>
+        </button>
+        <button data-tab="reserve" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition text-left">
+          <i data-lucide="landmark" class="w-4 h-4 shrink-0"></i>
+          <span>Reserve &amp; Rails</span>
+        </button>
+        <button data-tab="workflow" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition text-left">
+          <i data-lucide="git-pull-request" class="w-4 h-4 shrink-0"></i>
+          <span>Maker-Checker</span>
+        </button>
+        <button data-tab="evidence" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition text-left">
+          <i data-lucide="file-check-2" class="w-4 h-4 shrink-0"></i>
+          <span>Engine &amp; Receipts</span>
+        </button>
+        <button data-tab="ingestion" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition text-left">
+          <i data-lucide="webhook" class="w-4 h-4 shrink-0"></i>
+          <span>Hooks &amp; Parsers</span>
+        </button>
+        <button data-tab="agents" class="nav-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition text-left">
+          <span class="flex items-center gap-2.5"><i data-lucide="cpu" class="w-4 h-4 shrink-0"></i><span>Vault Agents</span></span>
+          <span id="sidebar-agent-count" class="px-1.5 py-0.5 text-[10px] rounded bg-emerald-500/15 text-emerald-300 font-semibold">14</span>
+        </button>
+      </nav>
+      <div class="p-3 border-t border-slate-800/80 text-[11px] text-slate-400 space-y-2">
+        <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+          <div class="flex items-center justify-between text-slate-200 font-medium mb-1">
+            <span>Auth Reference</span>
+            <span class="text-emerald-400 text-[10px]">ACTIVE</span>
+          </div>
+          <div class="font-mono-code text-[10px] text-sky-300 break-all">VLT-UUEF-PTY-2026</div>
+        </div>
+        <div class="flex items-center justify-between px-1">
+          <span>Mode</span>
+          <span class="text-amber-300 font-medium">Sandbox Demo</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 pb-20 lg:pb-8 px-4 sm:px-6 py-5 overflow-y-auto">
+      <div class="max-w-7xl mx-auto space-y-5">
+
+        <!-- Client Demo Banner -->
+        <div id="demo-banner" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-sky-500/10 border border-sky-500/25 text-xs text-sky-100">
+          <div class="flex items-start sm:items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-sky-400 shrink-0 mt-0.5 sm:mt-0"></i>
+            <span><strong>Interactive Client Preview (Sandbox Mode):</strong> Live banking APIs, SQLite, and FastAPI webhook receivers run in your backend bundle; this web app simulates all rails, AUD auto-FX, SWIFT gpi hops, and <code>camt.054</code> parsing locally.</span>
+          </div>
+          <button id="btn-reset-demo" class="self-start sm:self-center px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/30 font-medium whitespace-nowrap transition">Reset Demo</button>
+        </div>
+
+        <!-- TAB 1: COMMAND CENTER -->
+        <section id="tab-overview" class="tab-panel space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Vault Command Center</h1>
+              <p class="text-sm text-slate-400 mt-0.5">SWIFT-first cross-border settlement tracker, AUD reserve ceiling guard &amp; 14-agent bus.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button data-goto="swift" class="px-3 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> New SWIFT Wire
+              </button>
+              <button data-goto="ingestion" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-medium text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="file-code-2" class="w-3.5 h-3.5"></i> Ingest camt.054
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div class="glass-card rounded-xl p-4">
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                <span>Reserve Ceiling (AUD)</span>
+                <i data-lucide="shield" class="w-4 h-4 text-sky-400"></i>
+              </div>
+              <div id="kpi-ceiling" class="text-2xl font-bold font-mono-code text-white">$0.00</div>
+              <div class="text-[11px] text-slate-400 mt-1">Hard guard across SWIFT, BSB &amp; PayID</div>
+            </div>
+            <div class="glass-card rounded-xl p-4">
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                <span>Active Unconfirmed Outflow</span>
+                <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
+              </div>
+              <div id="kpi-exposure" class="text-2xl font-bold font-mono-code text-amber-300">$0.00</div>
+              <div id="kpi-exposure-sub" class="text-[11px] text-slate-400 mt-1">0 transfers awaiting arrival</div>
+            </div>
+            <div class="glass-card rounded-xl p-4">
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                <span>Available Headroom</span>
+                <i data-lucide="gauge" class="w-4 h-4 text-emerald-400"></i>
+              </div>
+              <div id="kpi-headroom" class="text-2xl font-bold font-mono-code text-emerald-400">$0.00</div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
+                <div id="kpi-headroom-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 50%"></div>
+              </div>
+            </div>
+            <div class="glass-card rounded-xl p-4">
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                <span>Confirmed Arrived (AUD eq.)</span>
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+              </div>
+              <div id="kpi-confirmed" class="text-2xl font-bold font-mono-code text-white">$0.00</div>
+              <div id="kpi-fees-sub" class="text-[11px] text-slate-400 mt-1">Total SWIFT fees deducted: $0.00</div>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="glass-card rounded-xl p-4 lg:col-span-2">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h2 class="text-sm font-semibold">AUD Valuation by Payment Rail</h2>
+                  <p class="text-xs text-slate-400">Active unconfirmed vs. confirmed arrived exposure (auto-converted to AUD)</p>
+                </div>
+                <span class="px-2 py-0.5 text-[10px] rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/25 font-medium">SWIFT Priority</span>
+              </div>
+              <div class="relative h-64">
+                <canvas id="chart-rails"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-xl p-4">
+              <div class="mb-3">
+                <h2 class="text-sm font-semibold">SWIFT gpi Status Mix</h2>
+                <p class="text-xs text-slate-400">Live tracker lifecycle distribution</p>
+              </div>
+              <div class="relative h-64">
+                <canvas id="chart-gpi-status"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Priority Wires + Listener Hook Stream -->
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+            <div class="glass-card rounded-xl p-4 lg:col-span-3">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-semibold">Priority SWIFT gpi Wires</h2>
+                <button data-goto="swift" class="text-xs text-sky-400 hover:text-sky-300 font-medium">Open Tracker →</button>
+              </div>
+              <div id="overview-swift-list" class="space-y-2.5"></div>
+            </div>
+
+            <div class="glass-card rounded-xl p-4 lg:col-span-2 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+                  <h2 class="text-sm font-semibold">Transfer Listener Hook</h2>
+                </div>
+                <button data-goto="ingestion" class="text-xs text-sky-400 hover:text-sky-300 font-medium">Full Log →</button>
+              </div>
+              <div id="overview-hook-feed" class="space-y-2 max-h-72 overflow-y-auto pr-1 text-xs font-mono-code"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: SWIFT gpi TRACKER -->
+        <section id="tab-swift" class="tab-panel hidden space-y-5">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight">SWIFT gpi Tracker</h1>
+              <p class="text-sm text-slate-400 mt-0.5">UETR (UUIDv4) hop-by-hop tracking, FX &amp; lifting-fee deduction audit, and pluggable adapter bus.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="swift-adapter-select" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+                <option value="VaultSimulationAdapter">VaultSimulationAdapter (Sandbox)</option>
+                <option value="SwiftGpiDirectAdapter">SwiftGpiDirectAdapter (g4C REST)</option>
+                <option value="OhmyfinTrackerAdapter">OhmyfinTrackerAdapter (Aggregator)</option>
+                <option value="Camt054H2HAdapter">ISO 20022 camt.054 H2H Feed</option>
+              </select>
+              <button id="btn-poll-inflight" class="px-3 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Poll All In-Flight
+              </button>
+            </div>
+          </div>
+
+          <!-- Register Outbound Wire Form -->
+          <div class="glass-card rounded-xl p-4">
+            <h2 class="text-sm font-semibold mb-3 flex items-center gap-2">
+              <i data-lucide="send" class="w-4 h-4 text-sky-400"></i>
+              Register Outbound SWIFT Wire (UETR)
+            </h2>
+            <form id="form-register-gpi" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Amount (Instructed)</label>
+                <input id="gpi-amount" type="number" step="0.01" min="1" value="10000" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm font-mono-code focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Currency</label>
+                <select id="gpi-ccy" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-sky-500">
+                  <option value="AUD">AUD (A$)</option>
+                  <option value="USD">USD (US$)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="SCR">SCR (₨)</option>
+                  <option value="SGD">SGD (S$)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Origin BIC</label>
+                <input id="gpi-origin-bic" type="text" value="CTBAAU2S" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm font-mono-code uppercase focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Beneficiary BIC</label>
+                <input id="gpi-bene-bic" type="text" value="MCBLSCSC" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm font-mono-code uppercase focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Label / Trust Ref</label>
+                <input id="gpi-label" type="text" value="United Union E Fund Settlement" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-sky-500" />
+              </div>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition h-[38px]">
+                Register UETR
+              </button>
+            </form>
+            <div id="gpi-fx-preview" class="mt-2.5 text-xs text-slate-400 font-mono-code"></div>
+          </div>
+
+          <!-- Two-Column UETR List & Hop Detail -->
+          <div class="grid grid-cols-1 xl:grid-cols-5 gap-4">
+            <div class="glass-card rounded-xl p-4 xl:col-span-2 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold">Tracked UETRs</h2>
+                <select id="gpi-filter-status" class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-xs text-slate-300">
+                  <option value="ALL">All Statuses</option>
+                  <option value="IN_TRANSIT">IN_TRANSIT (ACSP/ACS)</option>
+                  <option value="ARRIVED_SETTLED">ARRIVED_SETTLED (ACCC)</option>
+                  <option value="ON_HOLD">ON_HOLD (PDNG)</option>
+                  <option value="REJECTED">REJECTED (RJCT)</option>
+                </select>
+              </div>
+              <div id="gpi-uetr-list" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="glass-card rounded-xl p-4 xl:col-span-3">
+              <div id="gpi-detail-panel"></div>
+            </div>
+          </div>
+
+          <!-- Status Model Reference Strip -->
+          <div class="glass-card rounded-xl p-4 overflow-x-auto">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">SWIFT gpi Event &amp; Vault Action Model</h3>
+            <table class="w-full text-xs text-left min-w-[600px]">
+              <thead class="text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-2 pr-3">Tracker Stage / Code</th>
+                  <th class="py-2 pr-3">Cross-Border Flow Meaning</th>
+                  <th class="py-2">Vault Terminal Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70 text-slate-300">
+                <tr><td class="py-2 pr-3 font-mono-code text-sky-300">INITIATED / ACSP</td><td class="py-2 pr-3">Accepted by originating bank / settlement in progress</td><td class="py-2">Mark <code>IN_TRANSIT</code>; start SLA timer</td></tr>
+                <tr><td class="py-2 pr-3 font-mono-code text-indigo-300">ACS / ACWC</td><td class="py-2 pr-3">Passed through correspondent / clearing bank</td><td class="py-2">Log intermediary BIC, FX rate &amp; lifting fee</td></tr>
+                <tr><td class="py-2 pr-3 font-mono-code text-emerald-300">ACCC / SETTLED</td><td class="py-2 pr-3">Credited to beneficiary account</td><td class="py-2">Mark <code>ARRIVED_SETTLED</code>; verify tolerance; alert agents</td></tr>
+                <tr><td class="py-2 pr-3 font-mono-code text-amber-300">ON_HOLD / PDNG</td><td class="py-2 pr-3">Held for compliance, sanctions, or beneficiary details</td><td class="py-2">Raise <code>COMPLIANCE_HOLD</code> alert with reason code</td></tr>
+                <tr><td class="py-2 pr-3 font-mono-code text-red-300">RJCT / CANCELLED</td><td class="py-2 pr-3">Rejected or returned along chain</td><td class="py-2">Mark <code>FAILED_RETURNED</code>; unlock/reconcile reserve</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 3: RESERVE & RAILS -->
+        <section id="tab-reserve" class="tab-panel hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Reserve Ceiling &amp; Multi-Rail Releases</h1>
+              <p class="text-sm text-slate-400 mt-0.5">Deterministic AUD ceiling guard across SWIFT (72h), BSB+Account (24h), PayID (15m) &amp; optional On-Chain sleeve.</p>
+            </div>
+            <button id="btn-sla-watchdog" class="px-3 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-semibold text-xs flex items-center gap-1.5 transition self-start sm:self-auto">
+              <i data-lucide="alarm-clock-check" class="w-3.5 h-3.5"></i> Run SLA Watchdog
+            </button>
+          </div>
+
+          <!-- Reserve Ceiling Control + AUD Auto-FX Calculator -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="glass-card rounded-xl p-4 space-y-3">
+              <h2 class="text-sm font-semibold flex items-center gap-2">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-400"></i>
+                Reserve Balance Ceiling (AUD)
+              </h2>
+              <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                  <span class="absolute left-3 top-2.5 text-slate-400 text-sm font-mono-code">$</span>
+                  <input id="input-ceiling" type="number" step="500" min="0" class="w-full pl-7 pr-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono-code text-sm focus:outline-none focus:border-emerald-500" />
+                </div>
+                <button id="btn-update-ceiling" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition h-[38px]">
+                  Update Ceiling
+                </button>
+              </div>
+              <div id="reserve-snapshot-bars" class="space-y-2 text-xs pt-1"></div>
+            </div>
+
+            <div class="glass-card rounded-xl p-4 space-y-3">
+              <h2 class="text-sm font-semibold flex items-center gap-2">
+                <i data-lucide="arrow-left-right" class="w-4 h-4 text-sky-400"></i>
+                AUD Auto-Convert Recipient Valuation
+              </h2>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">AUD Amount (A$)</label>
+                  <input id="fx-calc-aud" type="number" step="100" value="15000" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono-code text-sm focus:outline-none focus:border-sky-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Recipient Currency</label>
+                  <select id="fx-calc-target" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-sky-500">
+                    <option value="USD">USD — US Dollar</option>
+                    <option value="EUR">EUR — Euro</option>
+                    <option value="GBP">GBP — British Pound</option>
+                    <option value="SCR">SCR — Seychellois Rupee</option>
+                    <option value="SGD">SGD — Singapore Dollar</option>
+                    <option value="JPY">JPY — Japanese Yen</option>
+                  </select>
+                </div>
+              </div>
+              <div id="fx-calc-output" class="p-3 rounded-lg bg-slate-950/90 border border-slate-800 flex items-center justify-between"></div>
+              <p class="text-[11px] text-slate-400">Indicative sandbox rates for client preview — production pulls live FX quotes per transfer.</p>
+            </div>
+          </div>
+
+          <!-- Log Manual Release Form -->
+          <div class="glass-card rounded-xl p-4">
+            <h2 class="text-sm font-semibold mb-3 flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-sky-400"></i>
+              Log Manual Release (Hard Ceiling Guard Enabled)
+            </h2>
+            <form id="form-manual-release" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Rail</label>
+                <select id="rel-rail" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-sky-500">
+                  <option value="SWIFT">SWIFT (72h SLA)</option>
+                  <option value="BSB_ACCT">BSB_ACCT (24h SLA)</option>
+                  <option value="PAYID">PAYID (15m SLA)</option>
+                  <option value="ON_CHAIN">ON_CHAIN (Optional Sleeve)</option>
+                </select>
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-[11px] text-slate-400 mb-1">Destination Account / PayID / Allowlisted Addr</label>
+                <input id="rel-dest" type="text" placeholder="BIC MCBLSCSC / Acct 001928374" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Amount (AUD eq.)</label>
+                <input id="rel-amount" type="number" step="0.01" min="1" value="5000" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono-code text-sm focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Recipient Ccy</label>
+                <select id="rel-ccy" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-sky-500">
+                  <option value="AUD">AUD</option>
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="SCR">SCR</option>
+                  <option value="GBP">GBP</option>
+                </select>
+              </div>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition h-[38px]">
+                Log Release
+              </button>
+            </form>
+            <div id="rel-guard-alert" class="hidden mt-3 px-3 py-2 rounded-lg bg-red-500/15 border border-red-500/40 text-red-200 text-xs"></div>
+          </div>
+
+          <!-- Releases Table -->
+          <div class="glass-card rounded-xl p-4 overflow-x-auto">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold">Tracked Releases &amp; Correlation Tags</h2>
+              <span class="text-[11px] text-slate-400">Paste tag into transfer description for auto-reconciliation</span>
+            </div>
+            <table class="w-full text-xs text-left min-w-[780px]">
+              <thead class="text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-2 pr-3">Tracking Tag</th>
+                  <th class="py-2 pr-3">Rail</th>
+                  <th class="py-2 pr-3">Destination</th>
+                  <th class="py-2 pr-3 text-right">AUD Value</th>
+                  <th class="py-2 pr-3 text-right">Recipient Est.</th>
+                  <th class="py-2 pr-3">Status</th>
+                  <th class="py-2 pr-3">Proof</th>
+                  <th class="py-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="releases-table-body" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: MAKER-CHECKER WORKFLOW -->
+        <section id="tab-workflow" class="tab-panel hidden space-y-5">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Dual-Control Reserve Drawdown</h1>
+            <p class="text-sm text-slate-400 mt-0.5">5-step Maker-Checker workflow with segregation of duties, 2FA verification &amp; digital approval log.</p>
+          </div>
+
+          <!-- 5-Step Control Matrix -->
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <div class="glass-card rounded-xl p-3.5 border-t-2 border-t-sky-400">
+              <div class="text-[10px] font-bold text-sky-400 uppercase tracking-wider">Step 1 · Initiation</div>
+              <div class="text-sm font-semibold mt-1">Maker / Operator</div>
+              <p class="text-[11px] text-slate-400 mt-1">Ceiling &amp; balance validation</p>
+              <div class="mt-2 text-[10px] font-mono-code text-slate-300 bg-slate-900 px-2 py-1 rounded">Internal Request ID</div>
+            </div>
+            <div class="glass-card rounded-xl p-3.5 border-t-2 border-t-amber-400">
+              <div class="text-[10px] font-bold text-amber-400 uppercase tracking-wider">Step 2 · Approval</div>
+              <div class="text-sm font-semibold mt-1">Checker / Approver</div>
+              <p class="text-[11px] text-slate-400 mt-1">Segregation of duties + 2FA</p>
+              <div class="mt-2 text-[10px] font-mono-code text-slate-300 bg-slate-900 px-2 py-1 rounded">Digital Approval Log</div>
+            </div>
+            <div class="glass-card rounded-xl p-3.5 border-t-2 border-t-indigo-400">
+              <div class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">Step 3 · Release</div>
+              <div class="text-sm font-semibold mt-1">Treasury / System</div>
+              <p class="text-[11px] text-slate-400 mt-1">Automated rail dispatch</p>
+              <div class="mt-2 text-[10px] font-mono-code text-slate-300 bg-slate-900 px-2 py-1 rounded">UTR / SWIFT / Trace ID</div>
+            </div>
+            <div class="glass-card rounded-xl p-3.5 border-t-2 border-t-purple-400">
+              <div class="text-[10px] font-bold text-purple-400 uppercase tracking-wider">Step 4 · Tracking</div>
+              <div class="text-sm font-semibold mt-1">Operations</div>
+              <p class="text-[11px] text-slate-400 mt-1">Cut-off &amp; exception monitor</p>
+              <div class="mt-2 text-[10px] font-mono-code text-slate-300 bg-slate-900 px-2 py-1 rounded">Webhook / ACK</div>
+            </div>
+            <div class="glass-card rounded-xl p-3.5 border-t-2 border-t-emerald-400">
+              <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Step 5 · Settlement</div>
+              <div class="text-sm font-semibold mt-1">Finance / Recon</div>
+              <p class="text-[11px] text-slate-400 mt-1">Statement-to-ledger match</p>
+              <div class="mt-2 text-[10px] font-mono-code text-slate-300 bg-slate-900 px-2 py-1 rounded">MT940 / camt.053</div>
+            </div>
+          </div>
+
+          <!-- New Drawdown Request Form -->
+          <div class="glass-card rounded-xl p-4">
+            <h2 class="text-sm font-semibold mb-3">Initiate Reserve Drawdown (Maker Action)</h2>
+            <form id="form-maker-drawdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Maker Name / ID</label>
+                <input id="mc-maker" type="text" value="Operator-AU-01" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Entity / Beneficiary</label>
+                <input id="mc-bene" type="text" value="United Union E Fund Pty Ltd" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Rail</label>
+                <select id="mc-rail" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+                  <option value="SWIFT">SWIFT</option>
+                  <option value="BSB_ACCT">BSB_ACCT</option>
+                  <option value="PAYID">PAYID</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Amount (AUD)</label>
+                <input id="mc-amount" type="number" step="0.01" min="1" value="8500" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono-code text-sm" />
+              </div>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm h-[38px] transition">
+                Submit Request
+              </button>
+            </form>
+          </div>
+
+          <!-- Active Drawdown Queue -->
+          <div class="glass-card rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold">Approval &amp; Execution Queue</h2>
+              <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                <input id="mc-2fa-toggle" type="checkbox" checked class="accent-emerald-500 w-4 h-4" />
+                <span>Require 2FA Hardware Confirmation for Checker Approval</span>
+              </label>
+            </div>
+            <div id="mc-queue-list" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: ENGINE & TRIPLE-EVIDENCE RECEIPTS -->
+        <section id="tab-evidence" class="tab-panel hidden space-y-5">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Execution Engine &amp; Triple-Evidence Receipts</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Deterministic state machine preventing double-send &amp; silent failure; E1 + (E2 or E3) fingerprint proof required.</p>
+          </div>
+
+          <!-- State Machine Interactive Bar -->
+          <div class="glass-card rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold">Real-Time Execution State Machine</h2>
+              <span class="text-[11px] text-slate-400">Click any state to inspect rules &amp; allowed next transitions</span>
+            </div>
+            <div class="flex flex-wrap gap-2 items-center" id="state-machine-pills"></div>
+            <div id="state-machine-detail" class="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs"></div>
+          </div>
+
+          <!-- Triple-Evidence Model Legend -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div class="glass-card rounded-xl p-4 border-l-4 border-l-sky-400">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-code font-bold text-sky-300 text-sm">E1 · Executor</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">Required</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-2">Immediate API or bank acceptance response and bank receipt number.</p>
+              <p class="text-[11px] text-slate-400 mt-1">Weakness: Acceptance is not final delivery.</p>
+            </div>
+            <div class="glass-card rounded-xl p-4 border-l-4 border-l-amber-400">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-code font-bold text-amber-300 text-sm">E2 · Notification</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">E2 or E3</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-2">Signed provider webhook, bank alert (email/SMS), or payment confirmation.</p>
+              <p class="text-[11px] text-slate-400 mt-1">Weakness: Can be delayed, spoofed, or missed.</p>
+            </div>
+            <div class="glass-card rounded-xl p-4 border-l-4 border-l-emerald-400">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-code font-bold text-emerald-300 text-sm">E3 · Statement</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Gold Grade</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-2">Imported statement line (`camt.054` / `camt.053` / MT940) or bank API record.</p>
+              <p class="text-[11px] text-slate-400 mt-1">Weakness: Arrives later; needs fingerprint match.</p>
+            </div>
+          </div>
+
+          <!-- Receipts Vault -->
+          <div class="glass-card rounded-xl p-4 space-y-3">
+            <h2 class="text-sm font-semibold">Triple-Evidence Receipt Ledger</h2>
+            <div id="receipts-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
+          </div>
+        </section>
+
+        <!-- TAB 6: HOOKS, PARSERS & MCP CONSOLE -->
+        <section id="tab-ingestion" class="tab-panel hidden space-y-5">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Listener Hooks, Parsers &amp; MCP Console</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Test out-of-band bank alerts, ISO 20022 <code>camt.054</code> XML ingestion, webhook pushes &amp; MCP tool calls live.</p>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <!-- Bank Advice / SMS Text Parser -->
+            <div class="glass-card rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold flex items-center gap-2">
+                  <i data-lucide="mail-check" class="w-4 h-4 text-emerald-400"></i>
+                  Email / SMS Credit Advice Parser
+                </h2>
+                <button id="btn-fill-sample-sms" class="text-xs text-sky-400 hover:text-sky-300">Load Sample</button>
+              </div>
+              <textarea id="input-advice-text" rows="4" placeholder="Paste bank email/SMS alert containing a VLT-... or UUIDv4 UETR and amount..." class="w-full p-3 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono-code focus:outline-none focus:border-emerald-500"></textarea>
+              <button id="btn-parse-advice" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition">
+                Parse &amp; Confirm Arrival
+              </button>
+              <div id="advice-parse-result" class="text-xs font-mono-code text-slate-300"></div>
+            </div>
+
+            <!-- ISO 20022 camt.054 XML Parser -->
+            <div class="glass-card rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold flex items-center gap-2">
+                  <i data-lucide="file-code" class="w-4 h-4 text-sky-400"></i>
+                  ISO 20022 camt.054.001.08 XML Parser
+                </h2>
+                <button id="btn-fill-sample-camt" class="text-xs text-sky-400 hover:text-sky-300">Load Sample XML</button>
+              </div>
+              <textarea id="input-camt-xml" rows="4" placeholder="Paste ISO 20022 camt.054 CRDT notification XML..." class="w-full p-3 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono-code focus:outline-none focus:border-sky-500"></textarea>
+              <button id="btn-parse-camt" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition">
+                Ingest camt.054 XML
+              </button>
+              <div id="camt-parse-result" class="text-xs font-mono-code text-slate-300"></div>
+            </div>
+          </div>
+
+          <!-- MCP Tool Simulator + Live Full-Transfer Hook Console -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <div class="glass-card rounded-xl p-4 space-y-3">
+              <h2 class="text-sm font-semibold flex items-center gap-2">
+                <i data-lucide="terminal" class="w-4 h-4 text-purple-400"></i>
+                MCP Server Console (<code>vault-swift-gpi-mcp</code>)
+              </h2>
+              <div class="flex flex-wrap gap-2">
+                <button data-mcp="gpi_poll_inflight" class="mcp-call-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono-code text-sky-300">gpi_poll_inflight()</button>
+                <button data-mcp="gpi_list_arrivals" class="mcp-call-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono-code text-emerald-300">gpi_list_arrivals()</button>
+                <button data-mcp="gpi_track_uetr" class="mcp-call-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono-code text-amber-300">gpi_track_uetr(selected)</button>
+                <button data-mcp="webhook_airwallex_sim" class="mcp-call-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono-code text-indigo-300">POST /webhooks/airwallex</button>
+              </div>
+              <pre id="mcp-console-output" class="p-3 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono-code text-emerald-300 overflow-x-auto max-h-64 overflow-y-auto">// Click an MCP tool or webhook simulator above to inspect JSON-RPC output.</pre>
+            </div>
+
+            <div class="glass-card rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+                  Full Transfer Listener Hook Stream
+                </h2>
+                <button id="btn-clear-hooks" class="text-xs text-slate-400 hover:text-slate-200">Clear View</button>
+              </div>
+              <div id="full-hook-log" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-[11px] font-mono-code"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: 14 VAULT-ONLY AGENTS & APK ROADMAP -->
+        <section id="tab-agents" class="tab-panel hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight">14-Agent Vault-Only System</h1>
+              <p class="text-sm text-slate-400 mt-0.5">Personal vault platform agents (12–15 architecture) scoped strictly to vault telemetry, SWIFT priority &amp; evidence control.</p>
+            </div>
+            <div class="text-xs text-slate-300 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 font-mono-code">
+              Entity: United Union E Fund Pty Ltd
+            </div>
+          </div>
+
+          <div id="agents-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+
+          <!-- APK Suite Roadmap -->
+          <div class="glass-card rounded-xl p-4 space-y-3">
+            <h2 class="text-sm font-semibold">APK Build Suite Roadmap (Converting Web App to Android APK)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+              <div class="p-3 rounded-lg bg-slate-900/70 border border-slate-800">
+                <div class="font-semibold text-slate-300">APK 1 · Core Vault</div>
+                <div class="text-[11px] text-slate-400 mt-1">Foundation &amp; reference auth</div>
+              </div>
+              <div class="p-3 rounded-lg bg-sky-500/15 border border-sky-500/40">
+                <div class="font-semibold text-sky-300">APK 2 · This Build ★</div>
+                <div class="text-[11px] text-sky-100/80 mt-1">SWIFT gpi, Reserve Ceiling, camt.054, AUD Auto-FX</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900/70 border border-slate-800">
+                <div class="font-semibold text-slate-300">APK 3 · Planned</div>
+                <div class="text-[11px] text-slate-400 mt-1">Android SMS/Push Notification Listener Bridge</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900/70 border border-slate-800">
+                <div class="font-semibold text-slate-300">APK 4 · Planned</div>
+                <div class="text-[11px] text-slate-400 mt-1">Live Statement / MT940 &amp; CDR Recon Suite</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900/70 border border-slate-800">
+                <div class="font-semibold text-slate-300">APK 5–6 · Planned</div>
+                <div class="text-[11px] text-slate-400 mt-1">Hardware Wallet On-Chain Sleeve &amp; Treasury Ops</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-400">To wrap this single-file web app into an Android APK: drop <code>vault_swift_terminal_apk2.html</code> as <code>www/index.html</code> in <strong>Capacitor</strong> (<code>npx cap init && npx cap add android</code>) or load via Android Studio WebView / TWA.</p>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation (APK-ready) -->
+  <nav id="mobile-nav" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0D1424]/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-5 text-[10px]">
+    <button data-tab="overview" class="mobile-nav-btn active flex flex-col items-center justify-center py-2 border-t-2 border-transparent text-slate-400">
+      <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i><span>Home</span>
+    </button>
+    <button data-tab="swift" class="mobile-nav-btn flex flex-col items-center justify-center py-2 border-t-2 border-transparent text-slate-400">
+      <i data-lucide="globe" class="w-4 h-4 mb-0.5"></i><span>SWIFT</span>
+    </button>
+    <button data-tab="reserve" class="mobile-nav-btn flex flex-col items-center justify-center py-2 border-t-2 border-transparent text-slate-400">
+      <i data-lucide="landmark" class="w-4 h-4 mb-0.5"></i><span>Reserve</span>
+    </button>
+    <button data-tab="workflow" class="mobile-nav-btn flex flex-col items-center justify-center py-2 border-t-2 border-transparent text-slate-400">
+      <i data-lucide="git-pull-request" class="w-4 h-4 mb-0.5"></i><span>Approve</span>
+    </button>
+    <button data-tab="ingestion" class="mobile-nav-btn flex flex-col items-center justify-center py-2 border-t-2 border-transparent text-slate-400">
+      <i data-lucide="webhook" class="w-4 h-4 mb-0.5"></i><span>Hooks</span>
+    </button>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // DATA & STATE (In-memory with safe localStorage persistence)
+    // =========================================================================
+    const STORAGE_KEY = 'vault_terminal_apk2_state_v1';
+
+    // Indicative FX rates relative to 1 AUD (sandbox preview rates)
+    const FX_FROM_AUD = {
+      AUD: 1.0,
+      USD: 0.6520,
+      EUR: 0.6015,
+      GBP: 0.5140,
+      SCR: 9.1800,
+      SGD: 0.8740,
+      JPY: 99.8500
+    };
+
+    const SLA_MINUTES = {
+      PAYID: 15,
+      BSB_ACCT: 1440,
+      SWIFT: 4320,
+      ON_CHAIN: 60
+    };
+
+    const STATE_MACHINE_DEFS = {
+      SIGNED: {
+        color: 'sky',
+        meaning: 'Valid cryptographic signature stored for the payment intent.',
+        next: ['QUEUED', 'EXPIRED', 'REJECTED']
+      },
+      QUEUED: {
+        color: 'indigo',
+        meaning: 'Passed the executor checklist; waiting for gateway window or cooling-off timer.',
+        next: ['SUBMITTED', 'HELD', 'EXPIRED']
+      },
+      SUBMITTED: {
+        color: 'purple',
+        meaning: 'Request sent; idempotency key recorded BEFORE dispatch so double-send is impossible.',
+        next: ['ACCEPTED', 'REJECTED', 'UNKNOWN']
+      },
+      ACCEPTED: {
+        color: 'sky',
+        meaning: 'Rail or provider acknowledged the instruction (E1 evidence).',
+        next: ['SETTLED', 'RETURNED', 'FAILED']
+      },
+      SETTLED: {
+        color: 'teal',
+        meaning: 'Rail reports funds delivered (real-time) or batch completed.',
+        next: ['CONFIRMED']
+      },
+      CONFIRMED: {
+        color: 'emerald',
+        meaning: 'E1 + (E2 or E3) independent evidence matches the intent fingerprint.',
+        next: ['RECONCILED']
+      },
+      RECONCILED: {
+        color: 'emerald',
+        meaning: 'Terminal state: Matched to ledger, hold released, vault reserve float re-verified.',
+        next: []
+      },
+      UNKNOWN: {
+        color: 'amber',
+        meaning: 'Timeout or lost response after submission. Resolved ONLY by status query or manual bank check.',
+        next: ['ACCEPTED', 'SETTLED', 'FAILED']
+      },
+      RETURNED: {
+        color: 'red',
+        meaning: 'Funds came back, rail rejected, or evidence mismatch. New intent required; NEVER auto-retry.',
+        next: []
+      }
+    };
+
+    function genUuid() {
+      if (crypto && crypto.randomUUID) return crypto.randomUUID();
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+    }
+
+    function genCode(prefix = 'VLT') {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return `${prefix}-${out}`;
+    }
+
+    function nowIso() {
+      return new Date().toISOString();
+    }
+
+    function toAud(amount, ccy) {
+      const rate = FX_FROM_AUD[(ccy || 'AUD').toUpperCase()] || 1;
+      return Number(amount || 0) / rate;
+    }
+
+    function fromAud(audAmount, targetCcy) {
+      const rate = FX_FROM_AUD[(targetCcy || 'AUD').toUpperCase()] || 1;
+      return Number(audAmount || 0) * rate;
+    }
+
+    function fmtMoney(val, ccy = 'AUD') {
+      const num = Number(val || 0);
+      const decimals = ccy === 'JPY' ? 0 : 2;
+      const sym = { AUD: 'A$', USD: 'US$', EUR: '€', GBP: '£', SCR: 'SCR ', SGD: 'S$', JPY: '¥' }[ccy] || `${ccy} `;
+      return `${sym}${num.toLocaleString('en-AU', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function createInitialState() {
+      const t1 = new Date(Date.now() - 1000 * 60 * 140).toISOString();
+      const t2 = new Date(Date.now() - 1000 * 60 * 48).toISOString();
+      const t3 = new Date(Date.now() - 1000 * 60 * 24).toISOString();
+      const tOldPayId = new Date(Date.now() - 1000 * 60 * 45).toISOString();
+      const tSettled = new Date(Date.now() - 1000 * 60 * 320).toISOString();
+
+      return {
+        reserveCeiling: 120000,
+        currency: 'AUD',
+        adapter: 'VaultSimulationAdapter',
+        selectedUetr: '97ed4827-7b6f-4491-a06f-b548d5a7512d',
+        selectedState: 'CONFIRMED',
+        gpiPayments: [
+          {
+            uetr: '97ed4827-7b6f-4491-a06f-b548d5a7512d',
+            label: 'United Union E Fund · Trust Tranche A',
+            originBic: 'CTBAAU2S',
+            beneficiaryBic: 'MCBLSCSC',
+            instructedAmount: 24500.00,
+            instructedCurrency: 'AUD',
+            recipientCurrency: 'USD',
+            confirmedAmount: null,
+            status: 'IN_TRANSIT',
+            stageIndex: 1,
+            createdAt: t1,
+            settledAt: null,
+            hops: [
+              { id: 'h-1', timestamp: t1, bic: 'CTBAAU2S', name: 'Commonwealth Bank Australia', code: 'ACSP', deductedFee: 0, fxRate: null, reason: 'Outbound SWIFT gpi initiated (UUEF ref)' },
+              { id: 'h-2', timestamp: t2, bic: 'CHASUS33', name: 'JPMorgan Chase New York', code: 'ACS', deductedFee: 25.00, fxRate: 0.6520, reason: 'Correspondent clearing & FX conversion' }
+            ]
+          },
+          {
+            uetr: 'c41d9a82-3b7e-4e11-8f22-1829ab77410f',
+            label: 'Seychelles Reserve Clearing',
+            originBic: 'NATAAU33',
+            beneficiaryBic: 'MCBLSCSC',
+            instructedAmount: 18000.00,
+            instructedCurrency: 'AUD',
+            recipientCurrency: 'SCR',
+            confirmedAmount: 164790.00,
+            status: 'ARRIVED_SETTLED',
+            stageIndex: 3,
+            createdAt: tSettled,
+            settledAt: t3,
+            hops: [
+              { id: 'h-3', timestamp: tSettled, bic: 'NATAAU33', name: 'National Australia Bank', code: 'ACSP', deductedFee: 0, fxRate: null, reason: 'Accepted by originating bank' },
+              { id: 'h-4', timestamp: t2, bic: 'BARCGB22', name: 'Barclays Bank London', code: 'ACWC', deductedFee: 30.00, fxRate: 9.18, reason: 'Intermediary lifting fee deducted' },
+              { id: 'h-5', timestamp: t3, bic: 'MCBLSCSC', name: 'MCB Seychelles', code: 'ACCC', deductedFee: 15.00, fxRate: 9.18, reason: 'Credited to beneficiary account (camt.054)' }
+            ]
+          },
+          {
+            uetr: '7a02f1b9-6c44-4d0e-9b18-55d209c1e341',
+            label: 'EU Treasury Supplier Hold Test',
+            originBic: 'WPACAU2S',
+            beneficiaryBic: 'DEUTDEFF',
+            instructedAmount: 12000.00,
+            instructedCurrency: 'AUD',
+            recipientCurrency: 'EUR',
+            confirmedAmount: null,
+            status: 'ON_HOLD',
+            stageIndex: 2,
+            createdAt: t1,
+            settledAt: null,
+            hops: [
+              { id: 'h-6', timestamp: t1, bic: 'WPACAU2S', name: 'Westpac Banking Corp', code: 'ACSP', deductedFee: 0, fxRate: null, reason: 'Initiated via gpi channel' },
+              { id: 'h-7', timestamp: t2, bic: 'DEUTDEFF', name: 'Deutsche Bank Frankfurt', code: 'PDNG', deductedFee: 0, fxRate: 0.6015, reason: 'COMPLIANCE_HOLD: Beneficiary LEI verification requested' }
+            ]
+          }
+        ],
+        releases: [
+          {
+            trackingRef: '97ed4827-7b6f-4491-a06f-b548d5a7512d',
+            rail: 'SWIFT',
+            destination: 'MCBLSCSC · Acct 001928374',
+            amountAud: 24500.00,
+            recipientCurrency: 'USD',
+            status: 'AWAITING_ARRIVAL',
+            releasedAt: t1,
+            confirmedAt: null,
+            proof: ''
+          },
+          {
+            trackingRef: 'VLT-8F3A21C9',
+            rail: 'BSB_ACCT',
+            destination: 'BSB 066-000 · Acct 12345678',
+            amountAud: 12500.00,
+            recipientCurrency: 'AUD',
+            status: 'AWAITING_ARRIVAL',
+            releasedAt: t2,
+            confirmedAt: null,
+            proof: ''
+          },
+          {
+            trackingRef: 'VLT-PAYID442',
+            rail: 'PAYID',
+            destination: 'payid:vault-ops@uuefund.com.au',
+            amountAud: 4200.00,
+            recipientCurrency: 'AUD',
+            status: 'AWAITING_ARRIVAL',
+            releasedAt: tOldPayId, // intentionally > 15m old so SLA Watchdog flags it!
+            confirmedAt: null,
+            proof: ''
+          },
+          {
+            trackingRef: 'c41d9a82-3b7e-4e11-8f22-1829ab77410f',
+            rail: 'SWIFT',
+            destination: 'MCBLSCSC · Seychelles Reserve',
+            amountAud: 18000.00,
+            recipientCurrency: 'SCR',
+            status: 'ARRIVED_CONFIRMED',
+            releasedAt: tSettled,
+            confirmedAt: t3,
+            proof: 'CAMT054:CRDT-99210'
+          },
+          {
+            trackingRef: 'VLT-CHAIN01A',
+            rail: 'ON_CHAIN',
+            destination: 'Allowlisted 0x71C...9A2 (HW Verified)',
+            amountAud: 3000.00,
+            recipientCurrency: 'USD',
+            status: 'ARRIVED_CONFIRMED',
+            releasedAt: tSettled,
+            confirmedAt: t2,
+            proof: 'TX:0x9f2c...8b12 (24 confs)'
+          }
+        ],
+        drawdowns: [
+          {
+            id: 'DRW-1001',
+            maker: 'Operator-AU-01',
+            checker: null,
+            beneficiary: 'United Union E Fund Pty Ltd',
+            rail: 'SWIFT',
+            amountAud: 15000,
+            step: 2, // Awaiting Checker approval
+            status: 'PENDING_CHECKER',
+            createdAt: t2,
+            traceId: null,
+            log: [`${t2.slice(11,19)}Z · Maker submitted drawdown request DRW-1001 (Ceiling validated)`]
+          },
+          {
+            id: 'DRW-1000',
+            maker: 'Operator-AU-02',
+            checker: 'Checker-AU-01 (2FA)',
+            beneficiary: 'MCB Seychelles Trust Settlement',
+            rail: 'SWIFT',
+            amountAud: 18000,
+            step: 5,
+            status: 'RECONCILED',
+            createdAt: tSettled,
+            traceId: 'c41d9a82-3b7e-4e11-8f22-1829ab77410f',
+            log: [
+              `${tSettled.slice(11,19)}Z · Maker submitted DRW-1000`,
+              `${t2.slice(11,19)}Z · Checker-AU-01 approved (SoD + 2FA verified)`,
+              `${t3.slice(11,19)}Z · Reconciled against camt.054 CRDT statement`
+            ]
+          }
+        ],
+        receipts: [
+          {
+            receiptId: 'RCP-90041',
+            intentId: 'INT-88201',
+            fingerprint: 'fp_9b3c41e82a77f01d',
+            rail: 'SWIFT gpi',
+            gateway: 'SwiftGpiDirectAdapter',
+            amountAud: 18000.00,
+            landedAmount: 'SCR 164,790.00',
+            feesAud: 45.00,
+            fxRate: '1 AUD = 9.18 SCR',
+            payeeCheck: 'MATCHED · MCB Seychelles Trust',
+            reference: 'c41d9a82-3b7e-4e11-8f22-1829ab77410f',
+            e1: true, e2: true, e3: true,
+            status: 'RECONCILED',
+            timestamp: t3
+          },
+          {
+            receiptId: 'RCP-90042',
+            intentId: 'INT-88219',
+            fingerprint: 'fp_2d8a19c45b11e30a',
+            rail: 'SWIFT gpi',
+            gateway: 'VaultSimulationAdapter',
+            amountAud: 24500.00,
+            landedAmount: 'Pending (est. US$15,949.00)',
+            feesAud: 25.00,
+            fxRate: '1 AUD = 0.6520 USD',
+            payeeCheck: 'PENDING · MCBLSCSC',
+            reference: '97ed4827-7b6f-4491-a06f-b548d5a7512d',
+            e1: true, e2: false, e3: false,
+            status: 'ACCEPTED',
+            timestamp: t2
+          },
+          {
+            receiptId: 'RCP-90043',
+            intentId: 'INT-88224',
+            fingerprint: 'fp_7e11f2a09c38d44b',
+            rail: 'ON_CHAIN (Optional Sleeve)',
+            gateway: 'Allowlisted HW Wallet',
+            amountAud: 3000.00,
+            landedAmount: 'US$1,956.00 (USDC)',
+            feesAud: 1.80,
+            fxRate: '1 AUD = 0.6520 USD',
+            payeeCheck: 'ALLOWLISTED · 0x71C...9A2',
+            reference: '0x9f2c8e...8b12 (24 confs)',
+            e1: true, e2: true, e3: false,
+            status: 'CONFIRMED',
+            timestamp: t2
+          }
+        ],
+        agents: [
+          { id: 'VLT-AG-01', name: 'SWIFT gpi Tracker Agent', scope: 'UETR polling, hop normalization & ACCC alerts', rail: 'SWIFT', active: true },
+          { id: 'VLT-AG-02', name: 'ISO 20022 camt.054 Parser', scope: 'CRDT XML extraction & remittance matching', rail: 'SWIFT / Bank', active: true },
+          { id: 'VLT-AG-03', name: 'Reserve Ceiling Guard', scope: 'Hard ceiling enforcement before release dispatch', rail: 'All Rails', active: true },
+          { id: 'VLT-AG-04', name: 'FX Valuation Engine', scope: 'AUD base auto-conversion & recipient $ valuation', rail: 'Treasury', active: true },
+          { id: 'VLT-AG-05', name: 'Fee & Lifting-Audit Agent', scope: 'Detects intermediary bank fee deductions vs. tolerance', rail: 'SWIFT', active: true },
+          { id: 'VLT-AG-06', name: 'Maker-Checker Auth Gate', scope: 'Segregation of duties, 2FA & ref ID authorisation', rail: 'Governance', active: true },
+          { id: 'VLT-AG-07', name: 'PayID / NPP Listener', scope: '15-min SLA real-time receipt matching', rail: 'PAYID', active: true },
+          { id: 'VLT-AG-08', name: 'BSB / BECS Recon Agent', scope: '24-hour settlement verification & statement match', rail: 'BSB_ACCT', active: true },
+          { id: 'VLT-AG-09', name: 'Out-of-Band Advice Parser', scope: 'Regex email/SMS credit alert ingestion', rail: 'Zero-API', active: true },
+          { id: 'VLT-AG-10', name: 'Webhook & HMAC Guard', scope: 'Verifies Airwallex, CDR & gpi push signatures', rail: 'API Bus', active: true },
+          { id: 'VLT-AG-11', name: 'SLA Watchdog Agent', scope: 'Flags delayed unconfirmed transfers past SLA', rail: 'Monitor', active: true },
+          { id: 'VLT-AG-12', name: 'Triple-Evidence Verifier', scope: 'Validates E1 + (E2/E3) & fingerprint match', rail: 'Ledger', active: true },
+          { id: 'VLT-AG-13', name: 'Compliance Hold Router', scope: 'Routes PDNG/RJCT exceptions to vault ops', rail: 'Risk', active: true },
+          { id: 'VLT-AG-14', name: 'On-Chain Sleeve Guard', scope: 'Allowlisted addrs only; zero key exposure', rail: 'ON_CHAIN', active: false }
+        ],
+        hooks: [
+          { ts: t3, type: 'GPI_FUNDS_ARRIVED', rail: 'SWIFT', ref: 'c41d9a82-3b7e-4e11-8f22-1829ab77410f', msg: 'MCBLSCSC confirmed ACCC credit (camt.054). Total fees: A$45.00' },
+          { ts: t2, type: 'COMPLIANCE_HOLD', rail: 'SWIFT', ref: '7a02f1b9-6c44-4d0e-9b18-55d209c1e341', msg: 'DEUTDEFF emitted PDNG — Beneficiary LEI requested' },
+          { ts: t2, type: 'INTERMEDIARY_HOP', rail: 'SWIFT', ref: '97ed4827-7b6f-4491-a06f-b548d5a7512d', msg: 'CHASUS33 ACS hop logged · FX 0.6520 · fee A$25.00' },
+          { ts: t1, type: 'MANUAL_RELEASE_TRACKING', rail: 'SWIFT', ref: '97ed4827-7b6f-4491-a06f-b548d5a7512d', msg: 'Vault outbound release logged under ref VLT-UUEF-PTY-2026' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let railChart = null;
+    let statusChart = null;
+
+    // =========================================================================
+    // UTILITIES: TOAST & HOOK DISPATCH
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-red-950/95 border-red-500/50 text-red-200',
+        warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        info: 'bg-slate-900/95 border-sky-500/50 text-sky-200'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs shadow-xl backdrop-blur-md transition-all ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3600);
+    }
+
+    function emitHook(type, rail, ref, msg) {
+      state.hooks.unshift({ ts: nowIso(), type, rail, ref, msg });
+      if (state.hooks.length > 80) state.hooks.length = 80;
+      saveState();
+    }
+
+    function getReserveStats() {
+      const ceiling = Number(state.reserveCeiling || 0);
+      const activeExposure = state.releases
+        .filter(r => r.status === 'AWAITING_ARRIVAL' || r.status === 'DELAYED_UNCONFIRMED')
+        .reduce((acc, r) => acc + Number(r.amountAud || 0), 0);
+      const confirmedTotal = state.releases
+        .filter(r => r.status === 'ARRIVED_CONFIRMED')
+        .reduce((acc, r) => acc + Number(r.amountAud || 0), 0);
+      const unconfirmedCount = state.releases.filter(r => r.status === 'AWAITING_ARRIVAL' || r.status === 'DELAYED_UNCONFIRMED').length;
+      const totalFees = state.gpiPayments.reduce((sum, p) => sum + p.hops.reduce((hs, h) => hs + Number(h.deductedFee || 0), 0), 0);
+      const headroom = ceiling - activeExposure;
+      return { ceiling, activeExposure, confirmedTotal, unconfirmedCount, totalFees, headroom };
+    }
+
+    function badgeForStatus(status) {
+      const map = {
+        ARRIVED_SETTLED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        ARRIVED_CONFIRMED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        RECONCILED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        CONFIRMED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        IN_TRANSIT: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        AWAITING_ARRIVAL: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        ACCEPTED: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        ON_HOLD: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        DELAYED_UNCONFIRMED: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        PENDING_CHECKER: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        APPROVED_READY: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+        REJECTED: 'bg-red-500/15 text-red-300 border-red-500/30',
+        RETURNED: 'bg-red-500/15 text-red-300 border-red-500/30'
+      };
+      return map[status] || 'bg-slate-800 text-slate-300 border-slate-700';
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('#desktop-nav .nav-btn, #mobile-nav .mobile-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      if (tabName === 'overview') {
+        renderOverviewCharts();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    function renderAll() {
+      const stats = getReserveStats();
+      document.getElementById('header-headroom').textContent = fmtMoney(stats.headroom, 'AUD').replace('A$', '$');
+      document.getElementById('header-adapter-label').textContent = state.adapter.replace('Adapter', '');
+      document.getElementById('sidebar-agent-count').textContent = state.agents.filter(a => a.active).length;
+
+      // Overview KPIs
+      document.getElementById('kpi-ceiling').textContent = fmtMoney(stats.ceiling, 'AUD');
+      document.getElementById('kpi-exposure').textContent = fmtMoney(stats.activeExposure, 'AUD');
+      document.getElementById('kpi-exposure-sub').textContent = `${stats.unconfirmedCount} transfer${stats.unconfirmedCount === 1 ? '' : 's'} awaiting arrival`;
+      const headroomEl = document.getElementById('kpi-headroom');
+      headroomEl.textContent = fmtMoney(stats.headroom, 'AUD');
+      headroomEl.className = `text-2xl font-bold font-mono-code ${stats.headroom < 0 ? 'text-red-400' : 'text-emerald-400'}`;
+      const pct = stats.ceiling > 0 ? Math.max(0, Math.min(100, (stats.activeExposure / stats.ceiling) * 100)) : 100;
+      const bar = document.getElementById('kpi-headroom-bar');
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full rounded-full transition-all duration-300 ${pct > 90 ? 'bg-red-400' : pct > 70 ? 'bg-amber-400' : 'bg-emerald-400'}`;
+      document.getElementById('kpi-confirmed').textContent = fmtMoney(stats.confirmedTotal, 'AUD');
+      document.getElementById('kpi-fees-sub').textContent = `Total SWIFT fees deducted: ${fmtMoney(stats.totalFees, 'AUD')}`;
+
+      renderOverviewLists();
+      renderSwiftTab();
+      renderReserveTab();
+      renderWorkflowTab();
+      renderEvidenceTab();
+      renderHookLogs();
+      renderAgentsTab();
+      renderOverviewCharts();
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderOverviewLists() {
+      const swiftList = document.getElementById('overview-swift-list');
+      swiftList.innerHTML = state.gpiPayments.slice(0, 4).map(p => {
+        const feeSum = p.hops.reduce((a, h) => a + Number(h.deductedFee || 0), 0);
+        const recEst = fromAud(toAud(p.instructedAmount, p.instructedCurrency), p.recipientCurrency || 'USD');
+        return `
+          <div class="p-3 rounded-lg bg-slate-950/80 border border-slate-800 hover:border-sky-500/40 transition cursor-pointer overview-uetr-item" data-uetr="${escapeHtml(p.uetr)}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-medium text-sm text-slate-100">${escapeHtml(p.label)}</div>
+              <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full border ${badgeForStatus(p.status)}">${escapeHtml(p.status)}</span>
+            </div>
+            <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-code text-slate-400">
+              <span>${escapeHtml(p.originBic)} → ${escapeHtml(p.beneficiaryBic)}</span>
+              <span class="text-slate-200">${fmtMoney(p.instructedAmount, p.instructedCurrency)} <span class="text-sky-400">≈ ${fmtMoney(recEst, p.recipientCurrency || 'USD')}</span></span>
+            </div>
+            <div class="mt-1 flex items-center justify-between text-[11px] text-slate-500 font-mono-code">
+              <span class="truncate max-w-[240px]">UETR: ${escapeHtml(p.uetr)}</span>
+              <span>${p.hops.length} hops · Fees ${fmtMoney(feeSum, 'AUD')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      swiftList.querySelectorAll('.overview-uetr-item').forEach(el => {
+        el.addEventListener('click', () => {
+          state.selectedUetr = el.dataset.uetr;
+          saveState();
+          renderSwiftTab();
+          switchTab('swift');
+        });
+      });
+
+      const hookFeed = document.getElementById('overview-hook-feed');
+      hookFeed.innerHTML = state.hooks.slice(0, 8).map(h => `
+        <div class="p-2 rounded-lg bg-slate-950 border border-slate-800/80">
+          <div class="flex items-center justify-between text-[10px] text-slate-400">
+            <span class="text-sky-300 font-semibold">${escapeHtml(h.type)}</span>
+            <span>${escapeHtml(h.ts.slice(11, 19))}Z</span>
+          </div>
+          <div class="text-slate-300 mt-0.5 leading-snug">${escapeHtml(h.msg)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderOverviewCharts() {
+      const rails = ['SWIFT', 'BSB_ACCT', 'PAYID', 'ON_CHAIN'];
+      const awaitingData = rails.map(r =>
+        state.releases.filter(x => x.rail === r && (x.status === 'AWAITING_ARRIVAL' || x.status === 'DELAYED_UNCONFIRMED'))
+          .reduce((a, x) => a + Number(x.amountAud || 0), 0)
+      );
+      const confirmedData = rails.map(r =>
+        state.releases.filter(x => x.rail === r && x.status === 'ARRIVED_CONFIRMED')
+          .reduce((a, x) => a + Number(x.amountAud || 0), 0)
+      );
+
+      const railCanvas = document.getElementById('chart-rails');
+      if (railCanvas && window.Chart) {
+        if (railChart) railChart.destroy();
+        railChart = new Chart(railCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: ['SWIFT (P1)', 'BSB+Acct', 'PayID / NPP', 'On-Chain'],
+            datasets: [
+              { label: 'Unconfirmed (AUD)', data: awaitingData, backgroundColor: 'rgba(245, 158, 11, 0.78)', borderRadius: 6 },
+              { label: 'Confirmed Arrived (AUD)', data: confirmedData, backgroundColor: 'rgba(16, 185, 129, 0.8)', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: '#CBD5E1', font: { size: 11 } } }
+            },
+            scales: {
+              x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(51,65,85,0.25)' } },
+              y: { ticks: { color: '#94A3B8', callback: v => 'A$' + (v / 1000).toFixed(0) + 'k' }, grid: { color: 'rgba(51,65,85,0.35)' } }
+            }
+          }
+        });
+      }
+
+      const stCanvas = document.getElementById('chart-gpi-status');
+      if (stCanvas && window.Chart) {
+        const counts = {
+          IN_TRANSIT: state.gpiPayments.filter(p => p.status === 'IN_TRANSIT').length,
+          ARRIVED_SETTLED: state.gpiPayments.filter(p => p.status === 'ARRIVED_SETTLED').length,
+          ON_HOLD: state.gpiPayments.filter(p => p.status === 'ON_HOLD').length,
+          REJECTED: state.gpiPayments.filter(p => p.status === 'REJECTED').length
+        };
+        if (statusChart) statusChart.destroy();
+        statusChart = new Chart(stCanvas.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: ['In Transit', 'Settled (ACCC)', 'On Hold (PDNG)', 'Rejected (RJCT)'],
+            datasets: [{
+              data: [counts.IN_TRANSIT, counts.ARRIVED_SETTLED, counts.ON_HOLD, counts.REJECTED],
+              backgroundColor: ['#38BDF8', '#10B981', '#F59E0B', '#EF4444'],
+              borderColor: '#0B1120',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 12, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderSwiftTab() {
+      document.getElementById('swift-adapter-select').value = state.adapter;
+      updateGpiFxPreview();
+
+      const filter = document.getElementById('gpi-filter-status').value;
+      const list = state.gpiPayments.filter(p => filter === 'ALL' || p.status === filter);
+      const listEl = document.getElementById('gpi-uetr-list');
+      listEl.innerHTML = list.length ? list.map(p => {
+        const active = p.uetr === state.selectedUetr;
+        return `
+          <div class="p-3 rounded-lg border cursor-pointer transition uetr-select-card ${active ? 'bg-sky-500/10 border-sky-500/60' : 'bg-slate-950/70 border-slate-800 hover:border-slate-600'}" data-uetr="${escapeHtml(p.uetr)}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-medium text-xs text-slate-100 leading-snug">${escapeHtml(p.label)}</div>
+              <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded border shrink-0 ${badgeForStatus(p.status)}">${escapeHtml(p.status)}</span>
+            </div>
+            <div class="mt-1.5 font-mono-code text-[10px] text-slate-400 truncate">${escapeHtml(p.uetr)}</div>
+            <div class="mt-1 flex items-center justify-between text-xs font-mono-code">
+              <span class="text-slate-300">${escapeHtml(p.originBic)} → ${escapeHtml(p.beneficiaryBic)}</span>
+              <span class="text-emerald-300">${fmtMoney(p.instructedAmount, p.instructedCurrency)}</span>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="text-xs text-slate-400 py-6 text-center">No UETRs match the selected filter.</div>`;
+
+      listEl.querySelectorAll('.uetr-select-card').forEach(el => {
+        el.addEventListener('click', () => {
+          state.selectedUetr = el.dataset.uetr;
+          saveState();
+          renderSwiftTab();
+        });
+      });
+
+      const detailEl = document.getElementById('gpi-detail-panel');
+      const p = state.gpiPayments.find(x => x.uetr === state.selectedUetr) || state.gpiPayments[0];
+      if (!p) {
+        detailEl.innerHTML = '<div class="text-sm text-slate-400">Select a UETR to view its hop-by-hop SWIFT gpi audit trail.</div>';
+        return;
+      }
+
+      const feeSum = p.hops.reduce((a, h) => a + Number(h.deductedFee || 0), 0);
+      const audVal = toAud(p.instructedAmount, p.instructedCurrency);
+      const recCcy = p.recipientCurrency || 'USD';
+      const estRecipient = fromAud(audVal - feeSum, recCcy);
+
+      detailEl.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-800">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-base font-bold text-white">${escapeHtml(p.label)}</h3>
+              <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full border ${badgeForStatus(p.status)}">${escapeHtml(p.status)}</span>
+            </div>
+            <div class="text-xs font-mono-code text-sky-300 mt-1 break-all">UETR: ${escapeHtml(p.uetr)}</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${p.status === 'IN_TRANSIT' || p.status === 'ON_HOLD' ? `
+              <button id="btn-advance-hop" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition">Advance Next Hop</button>
+              <button id="btn-mark-rjct" class="px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-200 font-medium text-xs transition">Simulate RJCT</button>
+            ` : ''}
+            <button id="btn-copy-uetr" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs transition">Copy UETR</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-3.5 text-xs">
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-slate-400 text-[10px]">Instructed</div>
+            <div class="font-mono-code font-semibold text-slate-100 mt-0.5">${fmtMoney(p.instructedAmount, p.instructedCurrency)}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-slate-400 text-[10px]">AUD Base Valuation</div>
+            <div class="font-mono-code font-semibold text-white mt-0.5">${fmtMoney(audVal, 'AUD')}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-slate-400 text-[10px]">Deducted Fees</div>
+            <div class="font-mono-code font-semibold text-amber-300 mt-0.5">${fmtMoney(feeSum, 'AUD')}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-slate-400 text-[10px]">Recipient Est. (${escapeHtml(recCcy)})</div>
+            <div class="font-mono-code font-semibold text-emerald-300 mt-0.5">${p.confirmedAmount ? fmtMoney(p.confirmedAmount, recCcy) : fmtMoney(estRecipient, recCcy)}</div>
+          </div>
+        </div>
+
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Hop-by-Hop Correspondent Audit Trail</h4>
+        <div class="space-y-2.5">
+          ${p.hops.map((h, i) => `
+            <div class="flex gap-3 items-start">
+              <div class="flex flex-col items-center">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border ${
+                  h.code === 'ACCC' ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' :
+                  h.code === 'PDNG' ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' :
+                  h.code === 'RJCT' ? 'bg-red-500/20 border-red-500/50 text-red-300' :
+                  'bg-sky-500/20 border-sky-500/50 text-sky-300'
+                }">${i + 1}</div>
+                ${i < p.hops.length - 1 ? '<div class="w-px h-6 bg-slate-700 mt-1"></div>' : ''}
+              </div>
+              <div class="flex-1 p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-semibold text-slate-100">${escapeHtml(h.bic)} · ${escapeHtml(h.name)}</span>
+                  <span class="font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-sky-300">${escapeHtml(h.code)}</span>
+                </div>
+                <div class="text-slate-400 mt-1">${escapeHtml(h.reason)}</div>
+                <div class="mt-1 flex flex-wrap gap-3 text-[11px] font-mono-code text-slate-500">
+                  <span>${escapeHtml(h.timestamp.slice(0, 19).replace('T', ' '))}Z</span>
+                  <span>Fee: ${fmtMoney(h.deductedFee, 'AUD')}</span>
+                  ${h.fxRate ? `<span>FX: ${h.fxRate}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      const copyBtn = document.getElementById('btn-copy-uetr');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => copyText(p.uetr, 'UETR copied to clipboard'));
+      }
+      const advBtn = document.getElementById('btn-advance-hop');
+      if (advBtn) {
+        advBtn.addEventListener('click', () => advanceGpiHop(p.uetr));
+      }
+      const rjctBtn = document.getElementById('btn-mark-rjct');
+      if (rjctBtn) {
+        rjctBtn.addEventListener('click', () => rejectGpiPayment(p.uetr));
+      }
+    }
+
+    function updateGpiFxPreview() {
+      const amt = Number(document.getElementById('gpi-amount').value || 0);
+      const ccy = document.getElementById('gpi-ccy').value;
+      const aud = toAud(amt, ccy);
+      const usd = fromAud(aud, 'USD');
+      const scr = fromAud(aud, 'SCR');
+      document.getElementById('gpi-fx-preview').textContent =
+        `Auto-FX Preview: ${fmtMoney(amt, ccy)} ≈ ${fmtMoney(aud, 'AUD')} AUD  |  ${fmtMoney(usd, 'USD')} USD  |  ${fmtMoney(scr, 'SCR')} SCR`;
+    }
+
+    function advanceGpiHop(uetr) {
+      const p = state.gpiPayments.find(x => x.uetr === uetr);
+      if (!p || p.status === 'ARRIVED_SETTLED' || p.status === 'REJECTED') return;
+
+      const ts = nowIso();
+      const recCcy = p.recipientCurrency || 'USD';
+      if (p.status === 'ON_HOLD' || p.hops.length >= 2) {
+        const totalFees = p.hops.reduce((a, h) => a + Number(h.deductedFee || 0), 0) + 15.00;
+        const landed = fromAud(Math.max(0, toAud(p.instructedAmount, p.instructedCurrency) - totalFees), recCcy);
+        p.hops.push({
+          id: `h-${Date.now()}`,
+          timestamp: ts,
+          bic: p.beneficiaryBic,
+          name: `Beneficiary Bank (${p.beneficiaryBic})`,
+          code: 'ACCC',
+          deductedFee: 15.00,
+          fxRate: FX_FROM_AUD[recCcy] || 1,
+          reason: 'Credited to beneficiary account (ACCC confirmed)'
+        });
+        p.status = 'ARRIVED_SETTLED';
+        p.settledAt = ts;
+        p.confirmedAmount = Number(landed.toFixed(2));
+        // Sync matching reserve release
+        const rel = state.releases.find(r => r.trackingRef === uetr);
+        if (rel) {
+          rel.status = 'ARRIVED_CONFIRMED';
+          rel.confirmedAt = ts;
+          rel.proof = `GPI_ACCC:${p.beneficiaryBic}`;
+        }
+        emitHook('GPI_FUNDS_ARRIVED', 'SWIFT', uetr, `${p.beneficiaryBic} confirmed ACCC. Landed: ${fmtMoney(landed, recCcy)}`);
+        showToast(`UETR settled (ACCC) at ${p.beneficiaryBic}!`, 'success');
+      } else {
+        p.hops.push({
+          id: `h-${Date.now()}`,
+          timestamp: ts,
+          bic: 'BARCGB22',
+          name: 'Barclays Correspondent London',
+          code: 'ACWC',
+          deductedFee: 22.50,
+          fxRate: FX_FROM_AUD[recCcy] || 1,
+          reason: 'Intermediary clearing hop; lifting fee deducted'
+        });
+        emitHook('INTERMEDIARY_HOP', 'SWIFT', uetr, `BARCGB22 ACWC hop logged · fee A$22.50`);
+        showToast('Logged intermediary correspondent hop (ACWC).', 'info');
+      }
+      saveState();
+      renderAll();
+    }
+
+    function rejectGpiPayment(uetr) {
+      const p = state.gpiPayments.find(x => x.uetr === uetr);
+      if (!p) return;
+      const ts = nowIso();
+      p.status = 'REJECTED';
+      p.hops.push({
+        id: `h-${Date.now()}`,
+        timestamp: ts,
+        bic: p.beneficiaryBic,
+        name: `Beneficiary Bank (${p.beneficiaryBic})`,
+        code: 'RJCT',
+        deductedFee: 0,
+        fxRate: null,
+        reason: 'FAILED_RETURNED: Beneficiary account mismatch — reserve unlocked'
+      });
+      const rel = state.releases.find(r => r.trackingRef === uetr);
+      if (rel) {
+        rel.status = 'REJECTED';
+        rel.confirmedAt = ts;
+        rel.proof = 'GPI_RJCT_RETURNED';
+      }
+      emitHook('GPI_REJECTED', 'SWIFT', uetr, `Transfer rejected (RJCT). Reserve headroom unlocked.`);
+      showToast('Payment marked RJCT; reserve headroom released.', 'warning');
+      saveState();
+      renderAll();
+    }
+
+    function renderReserveTab() {
+      const stats = getReserveStats();
+      document.getElementById('input-ceiling').value = stats.ceiling;
+
+      const pct = stats.ceiling > 0 ? Math.min(100, (stats.activeExposure / stats.ceiling) * 100) : 100;
+      document.getElementById('reserve-snapshot-bars').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-400">Active Unconfirmed Exposure</span><span class="font-mono-code text-amber-300">${fmtMoney(stats.activeExposure, 'AUD')} (${pct.toFixed(1)}%)</span></div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${pct > 90 ? 'bg-red-400' : pct > 70 ? 'bg-amber-400' : 'bg-sky-400'}" style="width:${pct}%"></div></div>
+        <div class="flex justify-between pt-1"><span class="text-slate-400">Remaining Ceiling Headroom</span><span class="font-mono-code ${stats.headroom < 0 ? 'text-red-400' : 'text-emerald-400'}">${fmtMoney(stats.headroom, 'AUD')}</span></div>
+      `;
+
+      updateFxCalculator();
+
+      const tbody = document.getElementById('releases-table-body');
+      tbody.innerHTML = state.releases.map(r => {
+        const recEst = fromAud(r.amountAud, r.recipientCurrency || 'AUD');
+        return `
+          <tr class="hover:bg-slate-900/50 transition">
+            <td class="py-2.5 pr-3 font-mono-code text-sky-300 max-w-[170px] truncate" title="${escapeHtml(r.trackingRef)}">${escapeHtml(r.trackingRef)}</td>
+            <td class="py-2.5 pr-3"><span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 font-mono-code text-[10px]">${escapeHtml(r.rail)}</span></td>
+            <td class="py-2.5 pr-3 text-slate-300 max-w-[200px] truncate">${escapeHtml(r.destination)}</td>
+            <td class="py-2.5 pr-3 text-right font-mono-code text-white">${fmtMoney(r.amountAud, 'AUD')}</td>
+            <td class="py-2.5 pr-3 text-right font-mono-code text-emerald-300">${fmtMoney(recEst, r.recipientCurrency || 'AUD')}</td>
+            <td class="py-2.5 pr-3"><span class="px-2 py-0.5 text-[10px] font-semibold rounded-full border ${badgeForStatus(r.status)}">${escapeHtml(r.status)}</span></td>
+            <td class="py-2.5 pr-3 font-mono-code text-[10px] text-slate-400">${escapeHtml(r.proof || '—')}</td>
+            <td class="py-2.5 text-right whitespace-nowrap">
+              ${(r.status === 'AWAITING_ARRIVAL' || r.status === 'DELAYED_UNCONFIRMED') ? `
+                <button class="btn-confirm-rel px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-[10px] font-semibold" data-ref="${escapeHtml(r.trackingRef)}">Confirm</button>
+              ` : `<span class="text-[10px] text-slate-500">Settled</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.btn-confirm-rel').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ref = btn.dataset.ref;
+          confirmReleaseByRef(ref, 'MANUAL_PROOF_OK');
+        });
+      });
+    }
+
+    function updateFxCalculator() {
+      const aud = Number(document.getElementById('fx-calc-aud').value || 0);
+      const target = document.getElementById('fx-calc-target').value;
+      const rate = FX_FROM_AUD[target] || 1;
+      const converted = aud * rate;
+      document.getElementById('fx-calc-output').innerHTML = `
+        <div>
+          <div class="text-[11px] text-slate-400">Recipient Receives (${escapeHtml(target)})</div>
+          <div class="text-lg font-bold font-mono-code text-emerald-400">${fmtMoney(converted, target)}</div>
+        </div>
+        <div class="text-right font-mono-code text-xs text-slate-400">
+          <div>1 AUD = ${rate} ${escapeHtml(target)}</div>
+          <div class="text-[10px] text-sky-400">Auto-convert active</div>
+        </div>
+      `;
+    }
+
+    function confirmReleaseByRef(refToken, proof) {
+      const token = String(refToken || '').trim();
+      const rel = state.releases.find(r => r.trackingRef === token || token.includes(r.trackingRef));
+      if (!rel) return null;
+      rel.status = 'ARRIVED_CONFIRMED';
+      rel.confirmedAt = nowIso();
+      rel.proof = proof;
+
+      const gpi = state.gpiPayments.find(p => p.uetr === rel.trackingRef);
+      if (gpi && gpi.status !== 'ARRIVED_SETTLED') {
+        gpi.status = 'ARRIVED_SETTLED';
+        gpi.settledAt = rel.confirmedAt;
+        gpi.hops.push({
+          id: `h-${Date.now()}`,
+          timestamp: rel.confirmedAt,
+          bic: gpi.beneficiaryBic,
+          name: `Confirmed via ${proof}`,
+          code: 'ACCC',
+          deductedFee: 0,
+          fxRate: FX_FROM_AUD[gpi.recipientCurrency || 'USD'] || 1,
+          reason: `Out-of-band settlement proof ingested (${proof})`
+        });
+      }
+
+      emitHook('PAYMENT_ARRIVED_CONFIRMED', rel.rail, rel.trackingRef, `Confirmed ${fmtMoney(rel.amountAud, 'AUD')} via ${proof}`);
+      showToast(`Arrival confirmed for ${rel.trackingRef}`, 'success');
+      saveState();
+      renderAll();
+      return rel;
+    }
+
+    function renderWorkflowTab() {
+      const el = document.getElementById('mc-queue-list');
+      el.innerHTML = state.drawdowns.map(d => `
+        <div class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono-code font-bold text-sky-300 text-xs">${escapeHtml(d.id)}</span>
+              <span class="font-semibold text-sm text-white">${escapeHtml(d.beneficiary)}</span>
+              <span class="px-1.5 py-0.5 text-[10px] rounded bg-slate-800 text-slate-300 font-mono-code">${escapeHtml(d.rail)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono-code font-bold text-emerald-300 text-sm">${fmtMoney(d.amountAud, 'AUD')}</span>
+              <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full border ${badgeForStatus(d.status)}">${escapeHtml(d.status)}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1.5 text-[10px] text-center font-medium">
+            ${['1. Maker', '2. Checker', '3. Release', '4. Track', '5. Recon'].map((lbl, idx) => `
+              <div class="py-1 rounded ${d.step > idx ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : d.step === idx + 1 ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-slate-900 text-slate-500 border border-slate-800'}">${lbl}</div>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+            <div>Maker: <span class="text-slate-200">${escapeHtml(d.maker)}</span> · Checker: <span class="text-slate-200">${escapeHtml(d.checker || 'Pending independent approver')}</span></div>
+            <div class="flex gap-2">
+              ${d.status === 'PENDING_CHECKER' ? `<button class="btn-mc-approve px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition" data-id="${escapeHtml(d.id)}">Approve (Checker + 2FA)</button>` : ''}
+              ${d.status === 'APPROVED_READY' ? `<button class="btn-mc-release px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition" data-id="${escapeHtml(d.id)}">Execute Release</button>` : ''}
+            </div>
+          </div>
+
+          <div class="text-[10px] font-mono-code text-slate-400 bg-slate-900/70 rounded p-2 space-y-0.5">
+            ${d.log.map(line => `<div>${escapeHtml(line)}</div>`).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      el.querySelectorAll('.btn-mc-approve').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = state.drawdowns.find(x => x.id === btn.dataset.id);
+          if (!d) return;
+          const require2fa = document.getElementById('mc-2fa-toggle').checked;
+          d.checker = require2fa ? 'Checker-AU-02 (2FA Verified)' : 'Checker-AU-02';
+          d.status = 'APPROVED_READY';
+          d.step = 3;
+          d.log.push(`${nowIso().slice(11,19)}Z · ${d.checker} approved (segregation of duties passed)`);
+          emitHook('MAKER_CHECKER_APPROVED', d.rail, d.id, `${d.id} approved by ${d.checker}`);
+          showToast(`${d.id} approved. Ready for Treasury execution.`, 'success');
+          saveState();
+          renderAll();
+        });
+      });
+
+      el.querySelectorAll('.btn-mc-release').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = state.drawdowns.find(x => x.id === btn.dataset.id);
+          if (!d) return;
+          const trace = d.rail === 'SWIFT' ? genUuid() : genCode('VLT');
+          d.traceId = trace;
+          d.status = 'IN_TRANSIT';
+          d.step = 4;
+          d.log.push(`${nowIso().slice(11,19)}Z · Released to ${d.rail} rail with Trace ID ${trace}`);
+          state.releases.unshift({
+            trackingRef: trace,
+            rail: d.rail,
+            destination: d.beneficiary,
+            amountAud: d.amountAud,
+            recipientCurrency: d.rail === 'SWIFT' ? 'USD' : 'AUD',
+            status: 'AWAITING_ARRIVAL',
+            releasedAt: nowIso(),
+            confirmedAt: null,
+            proof: ''
+          });
+          if (d.rail === 'SWIFT') {
+            state.gpiPayments.unshift({
+              uetr: trace,
+              label: `${d.beneficiary} (${d.id})`,
+              originBic: 'CTBAAU2S',
+              beneficiaryBic: 'MCBLSCSC',
+              instructedAmount: d.amountAud,
+              instructedCurrency: 'AUD',
+              recipientCurrency: 'USD',
+              confirmedAmount: null,
+              status: 'IN_TRANSIT',
+              stageIndex: 0,
+              createdAt: nowIso(),
+              settledAt: null,
+              hops: [{
+                id: `h-${Date.now()}`,
+                timestamp: nowIso(),
+                bic: 'CTBAAU2S',
+                name: 'Originating Vault Bank',
+                code: 'ACSP',
+                deductedFee: 0,
+                fxRate: null,
+                reason: `Dispatched from Maker-Checker ${d.id}`
+              }]
+            });
+            state.selectedUetr = trace;
+          }
+          emitHook('DRAWNDOWN_RELEASED', d.rail, trace, `${d.id} dispatched with Trace ID ${trace}`);
+          showToast(`Released ${d.id} — Trace ID generated!`, 'success');
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderEvidenceTab() {
+      const pillsEl = document.getElementById('state-machine-pills');
+      pillsEl.innerHTML = Object.keys(STATE_MACHINE_DEFS).map(st => {
+        const active = state.selectedState === st;
+        return `<button data-sm="${st}" class="sm-pill px-2.5 py-1.5 rounded-lg font-mono-code text-[11px] font-semibold border transition ${active ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-sky-500/50'}">${st}</button>`;
+      }).join('');
+
+      pillsEl.querySelectorAll('.sm-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedState = btn.dataset.sm;
+          saveState();
+          renderEvidenceTab();
+        });
+      });
+
+      const def = STATE_MACHINE_DEFS[state.selectedState] || STATE_MACHINE_DEFS.SIGNED;
+      document.getElementById('state-machine-detail').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <span class="font-mono-code font-bold text-sky-300 text-sm">${escapeHtml(state.selectedState)}</span>
+          <span class="text-slate-400">Allowed next: ${def.next.length ? def.next.map(n => `<code class="px-1.5 py-0.5 rounded bg-slate-900 text-emerald-300 ml-1">${n}</code>`).join('') : '<span class="text-amber-300">Terminal State</span>'}</span>
+        </div>
+        <p class="text-slate-300">${escapeHtml(def.meaning)}</p>
+      `;
+
+      const rGrid = document.getElementById('receipts-grid');
+      rGrid.innerHTML = state.receipts.map(r => {
+        const confirmed = r.e1 && (r.e2 || r.e3);
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-mono-code font-bold text-sky-300">${escapeHtml(r.receiptId)} <span class="text-slate-500 font-normal">/ ${escapeHtml(r.intentId)}</span></div>
+              <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full border ${badgeForStatus(r.status)}">${escapeHtml(r.status)}</span>
+            </div>
+            <div class="font-mono-code text-[10px] text-slate-400">Fingerprint: <span class="text-slate-200">${escapeHtml(r.fingerprint)}</span></div>
+            <div class="grid grid-cols-2 gap-2 text-[11px] bg-slate-900/70 p-2 rounded-lg">
+              <div><span class="text-slate-400">Rail:</span> ${escapeHtml(r.rail)}</div>
+              <div><span class="text-slate-400">AUD:</span> <span class="font-mono-code text-white">${fmtMoney(r.amountAud, 'AUD')}</span></div>
+              <div><span class="text-slate-400">FX:</span> ${escapeHtml(r.fxRate)}</div>
+              <div><span class="text-slate-400">Landed:</span> <span class="text-emerald-300">${escapeHtml(r.landedAmount)}</span></div>
+            </div>
+            <div class="text-[11px] text-slate-300">Payee Check: <span class="text-slate-100">${escapeHtml(r.payeeCheck)}</span></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex gap-1.5 font-mono-code text-[10px]">
+                <span class="px-1.5 py-0.5 rounded ${r.e1 ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-slate-900 text-slate-500 border border-slate-800'}">E1 ${r.e1 ? '✓' : '—'}</span>
+                <span class="px-1.5 py-0.5 rounded ${r.e2 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-900 text-slate-500 border border-slate-800'}">E2 ${r.e2 ? '✓' : '—'}</span>
+                <span class="px-1.5 py-0.5 rounded ${r.e3 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-900 text-slate-500 border border-slate-800'}">E3 ${r.e3 ? '✓' : '—'}</span>
+              </div>
+              <span class="text-[10px] ${confirmed ? 'text-emerald-400 font-semibold' : 'text-amber-300'}">${confirmed ? 'Triple-Evidence Eligible' : 'Awaiting E2 or E3'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHookLogs() {
+      const logEl = document.getElementById('full-hook-log');
+      logEl.innerHTML = state.hooks.length ? state.hooks.map(h => `
+        <div class="p-2 rounded bg-slate-950 border border-slate-800/80">
+          <div class="flex items-center justify-between gap-2 text-[10px]">
+            <span class="text-sky-300 font-semibold">${escapeHtml(h.type)} · ${escapeHtml(h.rail)}</span>
+            <span class="text-slate-500">${escapeHtml(h.ts.slice(11, 19))}Z</span>
+          </div>
+          <div class="text-slate-200 mt-0.5">${escapeHtml(h.msg)}</div>
+          <div class="text-slate-500 text-[10px] truncate">${escapeHtml(h.ref)}</div>
+        </div>
+      `).join('') : '<div class="text-slate-500 py-4 text-center">No events in buffer.</div>';
+    }
+
+    function renderAgentsTab() {
+      const grid = document.getElementById('agents-grid');
+      grid.innerHTML = state.agents.map(ag => `
+        <div class="glass-card rounded-xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono-code text-[11px] font-semibold text-sky-300">${escapeHtml(ag.id)}</span>
+              <span class="px-2 py-0.5 text-[10px] rounded bg-slate-800 text-slate-300 font-mono-code">${escapeHtml(ag.rail)}</span>
+            </div>
+            <h3 class="text-sm font-semibold text-white mt-1.5">${escapeHtml(ag.name)}</h3>
+            <p class="text-xs text-slate-400 mt-1">${escapeHtml(ag.scope)}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+            <span class="text-[11px] flex items-center gap-1.5 ${ag.active ? 'text-emerald-400' : 'text-slate-500'}">
+              <span class="w-1.5 h-1.5 rounded-full ${ag.active ? 'bg-emerald-400' : 'bg-slate-600'}"></span>
+              ${ag.active ? 'Vault Active' : 'Standby'}
+            </span>
+            <button class="btn-toggle-agent px-2.5 py-1 rounded-lg text-[11px] border transition ${ag.active ? 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700' : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30'}" data-id="${escapeHtml(ag.id)}">
+              ${ag.active ? 'Pause' : 'Activate'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.btn-toggle-agent').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ag = state.agents.find(a => a.id === btn.dataset.id);
+          if (!ag) return;
+          ag.active = !ag.active;
+          emitHook('AGENT_STATE_CHANGE', ag.rail, ag.id, `${ag.name} switched to ${ag.active ? 'ACTIVE' : 'STANDBY'}`);
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success')).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('Could not copy automatically.', 'warning');
+      }
+      ta.remove();
+    }
+
+    // =========================================================================
+    // EVENT BINDINGS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Tab switching
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+      });
+
+      // Adapter switcher
+      document.getElementById('swift-adapter-select').addEventListener('change', (e) => {
+        state.adapter = e.target.value;
+        emitHook('ADAPTER_SWITCHED', 'SWIFT', state.adapter, `Switched SWIFT gpi backend adapter to ${state.adapter}`);
+        showToast(`Active adapter: ${state.adapter}`, 'info');
+        saveState();
+        renderAll();
+      });
+
+      // Register outbound SWIFT wire
+      document.getElementById('gpi-amount').addEventListener('input', updateGpiFxPreview);
+      document.getElementById('gpi-ccy').addEventListener('change', updateGpiFxPreview);
+      document.getElementById('form-register-gpi').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = Number(document.getElementById('gpi-amount').value);
+        const ccy = document.getElementById('gpi-ccy').value;
+        const orig = document.getElementById('gpi-origin-bic').value.trim().toUpperCase();
+        const bene = document.getElementById('gpi-bene-bic').value.trim().toUpperCase();
+        const label = document.getElementById('gpi-label').value.trim() || 'Outbound SWIFT Wire';
+        const audAmt = toAud(amt, ccy);
+
+        const stats = getReserveStats();
+        if (stats.activeExposure + audAmt > stats.ceiling) {
+          showToast(`Reserve ceiling exceeded! Headroom is ${fmtMoney(stats.headroom, 'AUD')}.`, 'error');
+          return;
+        }
+
+        const uetr = genUuid();
+        const ts = nowIso();
+        const recCcy = ccy === 'AUD' ? 'USD' : ccy;
+        state.gpiPayments.unshift({
+          uetr, label, originBic: orig, beneficiaryBic: bene,
+          instructedAmount: amt, instructedCurrency: ccy, recipientCurrency: recCcy,
+          confirmedAmount: null, status: 'IN_TRANSIT', stageIndex: 0,
+          createdAt: ts, settledAt: null,
+          hops: [{
+            id: `h-${Date.now()}`, timestamp: ts, bic: orig, name: `Originating Bank (${orig})`,
+            code: 'ACSP', deductedFee: 0, fxRate: null, reason: 'Outbound SWIFT gpi payment registered (ref VLT-UUEF-PTY-2026)'
+          }]
+        });
+        state.releases.unshift({
+          trackingRef: uetr, rail: 'SWIFT', destination: `${bene} · ${label}`,
+          amountAud: Number(audAmt.toFixed(2)), recipientCurrency: recCcy,
+          status: 'AWAITING_ARRIVAL', releasedAt: ts, confirmedAt: null, proof: ''
+        });
+        state.selectedUetr = uetr;
+        emitHook('GPI_OUTBOUND_REGISTERED', 'SWIFT', uetr, `Registered ${fmtMoney(amt, ccy)} (${fmtMoney(audAmt, 'AUD')} AUD) ${orig}→${bene}`);
+        showToast(`Registered UETR ${uetr.slice(0, 8)}...`, 'success');
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('gpi-filter-status').addEventListener('change', renderSwiftTab);
+
+      document.getElementById('btn-poll-inflight').addEventListener('click', () => {
+        const inflight = state.gpiPayments.filter(p => p.status === 'IN_TRANSIT');
+        if (!inflight.length) {
+          showToast('No IN_TRANSIT SWIFT wires to poll.', 'info');
+          return;
+        }
+        advanceGpiHop(inflight[0].uetr);
+      });
+
+      // Reserve Ceiling & FX Calculator
+      document.getElementById('btn-update-ceiling').addEventListener('click', () => {
+        const val = Number(document.getElementById('input-ceiling').value);
+        if (isNaN(val) || val < 0) {
+          showToast('Ceiling must be a non-negative number.', 'error');
+          return;
+        }
+        state.reserveCeiling = val;
+        emitHook('CEILING_UPDATED', 'SYSTEM', 'VAULT_CEILING', `Reserve balance ceiling updated to ${fmtMoney(val, 'AUD')}`);
+        showToast(`Reserve ceiling set to ${fmtMoney(val, 'AUD')}`, 'success');
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('fx-calc-aud').addEventListener('input', updateFxCalculator);
+      document.getElementById('fx-calc-target').addEventListener('change', updateFxCalculator);
+
+      // Manual release with hard ceiling guard
+      document.getElementById('form-manual-release').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const guardEl = document.getElementById('rel-guard-alert');
+        guardEl.classList.add('hidden');
+        const rail = document.getElementById('rel-rail').value;
+        const dest = document.getElementById('rel-dest').value.trim();
+        const amtAud = Number(document.getElementById('rel-amount').value);
+        const recCcy = document.getElementById('rel-ccy').value;
+        const stats = getReserveStats();
+
+        if (stats.activeExposure + amtAud > stats.ceiling) {
+          guardEl.textContent = `ReserveCeilingExceededError: Release of ${fmtMoney(amtAud, 'AUD')} breaches ceiling (${fmtMoney(stats.activeExposure, 'AUD')} active + ${fmtMoney(amtAud, 'AUD')} > ${fmtMoney(stats.ceiling, 'AUD')}).`;
+          guardEl.classList.remove('hidden');
+          showToast('Blocked by Reserve Ceiling Guard!', 'error');
+          return;
+        }
+
+        const ref = rail === 'SWIFT' ? genUuid() : genCode('VLT');
+        state.releases.unshift({
+          trackingRef: ref, rail, destination: dest,
+          amountAud: amtAud, recipientCurrency: recCcy,
+          status: 'AWAITING_ARRIVAL', releasedAt: nowIso(), confirmedAt: null, proof: ''
+        });
+        emitHook('MANUAL_RELEASE_LOGGED', rail, ref, `Logged ${rail} release ${fmtMoney(amtAud, 'AUD')} — paste ${ref} in transfer description`);
+        showToast(`Release logged! Tag: ${ref}`, 'success');
+        document.getElementById('rel-dest').value = '';
+        saveState();
+        renderAll();
+      });
+
+      // SLA Watchdog
+      document.getElementById('btn-sla-watchdog').addEventListener('click', () => {
+        const now = Date.now();
+        let flagged = 0;
+        state.releases.forEach(r => {
+          if (r.status === 'AWAITING_ARRIVAL') {
+            const slaMs = (SLA_MINUTES[r.rail] || 1440) * 60 * 1000;
+            if (now - new Date(r.releasedAt).getTime() > slaMs) {
+              r.status = 'DELAYED_UNCONFIRMED';
+              flagged++;
+              emitHook('SLA_UNCONFIRMED_ALERT', r.rail, r.trackingRef, `${r.rail} transfer exceeded ${SLA_MINUTES[r.rail]}m SLA without arrival confirmation`);
+            }
+          }
+        });
+        saveState();
+        renderAll();
+        showToast(flagged ? `Watchdog flagged ${flagged} overdue transfer(s).` : 'All active transfers are within SLA.', flagged ? 'warning' : 'success');
+      });
+
+      // Maker-Checker form
+      document.getElementById('form-maker-drawdown').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const maker = document.getElementById('mc-maker').value.trim();
+        const bene = document.getElementById('mc-bene').value.trim();
+        const rail = document.getElementById('mc-rail').value;
+        const amt = Number(document.getElementById('mc-amount').value);
+        const id = `DRW-${Math.floor(1002 + Math.random() * 899)}`;
+        state.drawdowns.unshift({
+          id, maker, checker: null, beneficiary: bene, rail, amountAud: amt,
+          step: 2, status: 'PENDING_CHECKER', createdAt: nowIso(), traceId: null,
+          log: [`${nowIso().slice(11,19)}Z · ${maker} initiated drawdown ${id} (${fmtMoney(amt, 'AUD')})`]
+        });
+        emitHook('MAKER_REQUEST_CREATED', rail, id, `Drawdown ${id} queued for independent Checker approval`);
+        showToast(`Submitted ${id} for Checker approval.`, 'info');
+        saveState();
+        renderAll();
+      });
+
+      // Bank Advice / SMS Text Parser
+      document.getElementById('btn-fill-sample-sms').addEventListener('click', () => {
+        const target = state.releases.find(r => r.status !== 'ARRIVED_CONFIRMED') || state.releases[0];
+        document.getElementById('input-advice-text').value =
+          `Payment received alert: AUD ${target.amountAud.toFixed(2)} credited with reference ${target.trackingRef}. Thank you for banking with us.`;
+      });
+
+      document.getElementById('btn-parse-advice').addEventListener('click', () => {
+        const txt = document.getElementById('input-advice-text').value;
+        const out = document.getElementById('advice-parse-result');
+        const m = txt.match(/\b(VLT-[A-Z0-9]{6,16}|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\b/);
+        if (!m) {
+          out.textContent = 'No VLT-... tag or UUIDv4 UETR detected in text.';
+          out.className = 'text-xs font-mono-code text-red-400';
+          return;
+        }
+        const ref = m[1];
+        const amtM = txt.match(/(?:AUD|USD|EUR|GBP|SCR|\$)\s*([\d,]+\.\d{2})/i);
+        const rel = confirmReleaseByRef(ref, 'BANK_ADVICE_PARSER');
+        if (rel) {
+          out.textContent = `MATCHED & CONFIRMED: ref=${ref}, parsedAmount=${amtM ? amtM[1] : 'N/A'}`;
+          out.className = 'text-xs font-mono-code text-emerald-400';
+        } else {
+          out.textContent = `Parsed token ${ref}, but no active release matched that reference.`;
+          out.className = 'text-xs font-mono-code text-amber-300';
+        }
+      });
+
+      // ISO 20022 camt.054 XML Parser
+      document.getElementById('btn-fill-sample-camt').addEventListener('click', () => {
+        const target = state.gpiPayments.find(p => p.status !== 'ARRIVED_SETTLED') || state.gpiPayments[0];
+        document.getElementById('input-camt-xml').value =
+`<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.054.001.08">
+  <BkToCstmrDbtCdtNtfctn>
+    <Ntfctn>
+      <Acct><Svcr><FinInstnId><BICFI>${target.beneficiaryBic}</BICFI></FinInstnId></Svcr></Acct>
+      <Ntry>
+        <Amt Ccy="AUD">${target.instructedAmount.toFixed(2)}</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <AcctSvcrRef>CRDT-CAMT054-2026</AcctSvcrRef>
+        <NtryDtls><TxDtls><Refs><UETR>${target.uetr}</UETR></Refs></TxDtls></NtryDtls>
+      </Ntry>
+    </Ntfctn>
+  </BkToCstmrDbtCdtNtfctn>
+</Document>`;
+      });
+
+      document.getElementById('btn-parse-camt').addEventListener('click', () => {
+        const xmlText = document.getElementById('input-camt-xml').value.trim();
+        const out = document.getElementById('camt-parse-result');
+        if (!xmlText) {
+          out.textContent = 'Paste camt.054 XML first.';
+          out.className = 'text-xs font-mono-code text-amber-300';
+          return;
+        }
+        try {
+          const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+          if (doc.querySelector('parsererror')) {
+            throw new Error('Malformed XML document');
+          }
+          const entries = Array.from(doc.getElementsByTagNameNS('*', 'Ntry'));
+          let matched = 0;
+          entries.forEach(entry => {
+            const ind = entry.getElementsByTagNameNS('*', 'CdtDbtInd')[0]?.textContent?.trim();
+            if (ind !== 'CRDT') return;
+            const uetr = entry.getElementsByTagNameNS('*', 'UETR')[0]?.textContent?.trim();
+            const e2e = entry.getElementsByTagNameNS('*', 'EndToEndId')[0]?.textContent?.trim();
+            const ustrd = entry.getElementsByTagNameNS('*', 'Ustrd')[0]?.textContent?.trim();
+            const svcrRef = entry.getElementsByTagNameNS('*', 'AcctSvcrRef')[0]?.textContent?.trim() || 'CAMT054';
+            const token = uetr || e2e || ustrd;
+            if (token && confirmReleaseByRef(token, `CAMT054:${svcrRef}`)) matched++;
+          });
+          out.textContent = `Processed ${entries.length} <Ntry> node(s); matched & settled: ${matched}.`;
+          out.className = matched ? 'text-xs font-mono-code text-emerald-400' : 'text-xs font-mono-code text-amber-300';
+        } catch (err) {
+          out.textContent = `XML Parse Error: ${err.message}`;
+          out.className = 'text-xs font-mono-code text-red-400';
+        }
+      });
+
+      // MCP Tool Console
+      document.querySelectorAll('.mcp-call-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tool = btn.dataset.mcp;
+          const out = document.getElementById('mcp-console-output');
+          let resp = {};
+          if (tool === 'gpi_poll_inflight') {
+            const inflight = state.gpiPayments.filter(p => p.status === 'IN_TRANSIT' || p.status === 'ON_HOLD');
+            resp = { jsonrpc: '2.0', id: 1, result: { count: inflight.length, payments: inflight.map(p => ({ uetr: p.uetr, status: p.status, hops: p.hops.length })) } };
+          } else if (tool === 'gpi_list_arrivals') {
+            const arrived = state.gpiPayments.filter(p => p.status === 'ARRIVED_SETTLED');
+            resp = { jsonrpc: '2.0', id: 2, result: { arrivals: arrived.map(p => ({ uetr: p.uetr, bic: p.beneficiaryBic, settled_at: p.settledAt, fees_aud: p.hops.reduce((a, h) => a + h.deductedFee, 0) })) } };
+          } else if (tool === 'gpi_track_uetr') {
+            const p = state.gpiPayments.find(x => x.uetr === state.selectedUetr) || state.gpiPayments[0];
+            resp = { jsonrpc: '2.0', id: 3, result: p };
+          } else if (tool === 'webhook_airwallex_sim') {
+            resp = {
+              endpoint: 'POST /webhooks/airwallex',
+              signature_verified: true,
+              event_name: 'payout.settled',
+              client_transfer_id: state.releases[0]?.trackingRef || 'VLT-DEMO',
+              vault_status: 'matched_and_logged'
+            };
+          }
+          out.textContent = JSON.stringify(resp, null, 2);
+        });
+      });
+
+      document.getElementById('btn-clear-hooks').addEventListener('click', () => {
+        state.hooks = [];
+        saveState();
+        renderHookLogs();
+        renderOverviewLists();
+      });
+
+      // Export Snapshot
+      document.getElementById('btn-export-snapshot').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `vault-terminal-apk2-snapshot-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported vault snapshot JSON.', 'success');
+      });
+
+      // Reset Demo
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        state = createInitialState();
+        saveState();
+        renderAll();
+        showToast('Demo state restored to default.', 'info');
+      });
+
+      // Initial render
+      renderAll();
+    });
+  </script>
+</body>
+</html>
